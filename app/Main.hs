@@ -1,6 +1,7 @@
 module Main (main) where
 
-import Lib
+import Util
+import Day01
 
 main :: IO ()
-main = someFunc
+main = print "Hallo Wereld"

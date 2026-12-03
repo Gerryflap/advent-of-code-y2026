@@ -1,6 +1,7 @@
 module Util where
 import Data.List.Split
 
+-- Gejat uit 2022
 
 -- Parses lines in the file to the desired type (type may have to be hinted with ::)
 parseLinesToType :: Read a => String -> [a]
