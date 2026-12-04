@@ -7,7 +7,7 @@ module Day01 (
 ) where
 
 import qualified Data.Map as Map
-import Data.List as List
+import qualified Data.List as List
 import Util
 
 -- Builds a map/dictionary of IDs -> count
@@ -29,14 +29,18 @@ day01q2 inp = foldr (*) 1 $ map fst $ take 3 $ sortedCounts
 
 
 -- ============= Final functions =============
+findAnswerDay01q1_test :: IO ()
 findAnswerDay01q1_test = runOnFile day01q1 parseLinesToInts "data/test01.txt"
                         where parseLinesToInts = parseLinesToType :: (String -> [Int])
 
+findAnswerDay01q1 :: IO ()
 findAnswerDay01q1 = runOnFile day01q1 parseLinesToInts "data/real01.txt"
                     where parseLinesToInts = parseLinesToType :: (String -> [Int])
 
+findAnswerDay01q2_test :: IO ()
 findAnswerDay01q2_test = runOnFile day01q2 parseLinesToInts "data/test01.txt"
                         where parseLinesToInts = parseLinesToType :: (String -> [Int])
 
+findAnswerDay01q2 :: IO ()
 findAnswerDay01q2 = runOnFile day01q2 parseLinesToInts "data/real01.txt"
                     where parseLinesToInts = parseLinesToType :: (String -> [Int])
