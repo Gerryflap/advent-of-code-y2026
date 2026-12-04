@@ -36,7 +36,7 @@ optimalProgram :: String -> String
 optimalProgram = optimalProgram' optimalOrder
 
 optimalProgram' :: String -> String -> String 
-optimalProgram' [] program = []
+optimalProgram' [] _ = []
 optimalProgram' (c:cs) program = c_rep ++ (optimalProgram' cs program)
                             where
                                 amnt = (length $ filter (==c) program)
