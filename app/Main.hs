@@ -1,8 +1,16 @@
 module Main (main) where
 
 import Util
-import Day01
-import Day02
+import Day01 (findAnswerDay01q1, findAnswerDay01q2)
+import Day02 (findAnswerDay02q1, findAnswerDay02q2)
 
 main :: IO ()
-main = print "Hallo Wereld"
+main = do 
+    putStrLn "\nDay One:"
+    findAnswerDay01q1
+    findAnswerDay01q2
+
+    putStrLn "\nDay Two:"
+    findAnswerDay02q1
+    findAnswerDay02q2
+    
