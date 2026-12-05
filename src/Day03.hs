@@ -103,7 +103,8 @@ genRotBox'(x, y) (xdiff, ydiff) = (x, y):(genRotBox' (nx, ny) (ydiff, -1 * xdiff
 -- Counts the number of boxes from the given coordinates, at all possible distances and rotations from that point
 -- The point will always be seen as the top-left corner of the box, only boxes that are possible in that sense are counted
 countRotBoxesAt :: Grid -> (Int, Int) -> Int
-countRotBoxesAt g (x, y)  =  length $ filter (isRotBox g (x,y)) $ concat $ map coords $ [1..maxSize]
+countRotBoxesAt g (x, y)    | g A.! (x,y) = length $ filter (isRotBox g (x,y)) $ concat $ map coords $ [1..maxSize]
+                            | otherwise = 0
                         where
                             -- The maximum size that we can expand
                             (_, (xmax,ymax)) = A.bounds g
