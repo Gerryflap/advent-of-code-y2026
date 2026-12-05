@@ -1,4 +1,9 @@
-module Util where
+module Util (
+    parseLinesToType,
+    parseNumLine,
+    runOnFile,
+    runOnFileIO
+) where
 import Data.List.Split
 
 -- Gejat uit 2022
