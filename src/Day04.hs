@@ -15,36 +15,42 @@ type Barcode = [Char]
 colours :: String
 colours = "roygbv"
 
+-- Whether the instructions match the given bar code
 matches :: Barcode -> Instructions -> Bool
 matches code instr = matches' (cycle instr) code
 
+-- Helper fn
 matches' :: Instructions -> Barcode -> Bool
 matches' _ [] = True
 matches' [] _ = error "This cannot ever happen but I don't like the warning of non-exhaustive patterns so therefore there is this error message to cover the case."
 matches' (i:is) (c:cs) =  (c == '?' || c == i) && (matches' is cs)
 
-findShortestCode :: Barcode -> Instructions
-findShortestCode code = head justs
+
+-- Find the shortest set of valid instructions for the given bar code. 
+findShortestInstrs :: Barcode -> Instructions
+findShortestInstrs code = head justs
                         where
                             results :: [Maybe Instructions]
-                            results = map (findShortestCode' code) [1..]
+                            results = map (findShortestInstrs' code) [1..]
 
                             justs = catMaybes results
 
-findShortestCode' :: Barcode -> Int -> Maybe Instructions
-findShortestCode' code n = find (matches code) $ genCodes n
+-- Searches all n-long sets of instructions and returns the matching one (if found)
+findShortestInstrs' :: Barcode -> Int -> Maybe Instructions
+findShortestInstrs' code n = find (matches code) $ genInstrs n
 
-genCodes :: Int -> [Instructions]
-genCodes 0 = [[]]
-genCodes n = concat $  map genlists codes
+-- Generates all n-long lists of instructions
+genInstrs :: Int -> [Instructions]
+genInstrs 0 = [[]]
+genInstrs n = concat $  map genlists codes
                         where
-                            codes = genCodes (n-1)
+                            codes = genInstrs (n-1)
 
                             genlists :: Instructions -> [Instructions]
                             genlists cs =  map (\c -> (c:cs)) colours
 
 day4q1 :: [Barcode] -> Int
-day4q1 codes = sum $ map (\code -> length $ findShortestCode code) codes
+day4q1 codes = sum $ map (\code -> length $ findShortestInstrs code) codes
 
 -- ============= Final functions =============
 findAnswerDay04q1 :: IO ()

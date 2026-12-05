@@ -74,12 +74,18 @@ day3q1 g = sum $ map (countBoxesAt g) $ A.indices g
 
 
 -- ============= Part 2 =============
+-- This solution describes a rotated box as an (x,y) starting point and 
+--  a (dx,dy) tuple of deltas. 
+-- A box from part 1 will always be of the form (0, y) in this notation.
+-- After generating a corner, (dx, dy) are rotated 90 degrees to generate the next corner, etc
+
 -- Returns whether the given indices are within bounds of the grid
 inBounds :: Grid -> (Int, Int) -> Bool
 inBounds g (x,y) = xmin <= x && x <= xmax && ymin <= y && y <= ymax
                     where
                         ((xmin, ymin), (xmax, ymax)) = A.bounds g
 
+-- Whether the given grid contains a rotated box starting at (x,y) with deltas (dx,dy)
 isRotBox :: Grid -> (Int, Int) -> (Int, Int) -> Bool
 isRotBox g coords diffs | allInBounds = allTrees
                         | otherwise = False
@@ -90,10 +96,11 @@ isRotBox g coords diffs | allInBounds = allTrees
 
 
                         
-
+-- Generates the 4 corners of a rotated box with starting at (x,y) and with delta (dx, dy) to the next corner
 genRotBox :: (Int, Int) -> (Int, Int) -> [(Int, Int)]
 genRotBox coords diffs = take 4 $ genRotBox' coords diffs
 
+-- Generates an infinite list of corners of a rotated box with starting at (x,y) and with delta (dx, dy)
 genRotBox' :: (Int, Int) -> (Int, Int) -> [(Int, Int)]
 genRotBox'(x, y) (xdiff, ydiff) = (x, y):(genRotBox' (nx, ny) (ydiff, -1 * xdiff))
                                 where
