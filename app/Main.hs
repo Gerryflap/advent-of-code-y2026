@@ -4,6 +4,7 @@ import Day01 (findAnswerDay01q1, findAnswerDay01q2)
 import Day02 (findAnswerDay02q1, findAnswerDay02q2)
 import Day03 (findAnswerDay03q1, findAnswerDay03q2)
 import Day04 (findAnswerDay04q1, findAnswerDay04q2)
+import Day05 (findAnswerDay05q1)
 
 main :: IO ()
 main = do 
@@ -22,4 +23,7 @@ main = do
     putStrLn "\nDay Four:"
     findAnswerDay04q1
     findAnswerDay04q2
+
+    putStrLn "\nDay Five:"
+    findAnswerDay05q1
     

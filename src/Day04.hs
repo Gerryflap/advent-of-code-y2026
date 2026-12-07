@@ -4,7 +4,6 @@ module Day04 (
     findAnswerDay04q1test,
     findAnswerDay04q2test,
 ) where
-import Data.List (find)
 import Data.Maybe (catMaybes)
 import Util (runOnFile)
 
