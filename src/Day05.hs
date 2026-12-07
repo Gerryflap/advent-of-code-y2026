@@ -1,5 +1,8 @@
 module Day05 (
-    findAnswerDay05q1
+    findAnswerDay05q1,
+    reachableNumbersInf,
+    parse,
+    findAnswerDay05q2
 ) where
 import Data.Char (digitToInt, intToDigit)
 import Data.List (isPrefixOf)
@@ -55,6 +58,12 @@ reachableNumbers :: [Operation] -> Int -> S.Set Int -> S.Set Int
 reachableNumbers ops 0 s = s
 reachableNumbers ops n s = reachableNumbers ops (n-1) $ foldl S.union s $ map (applyToAllAndAdd s) ops
 
+reachableNumbersInf :: [Operation] -> S.Set Int -> S.Set Int
+reachableNumbersInf ops s   | (length s) == (length ns) = s
+                            | otherwise = reachableNumbersInf ops ns
+                            where
+                                ns = S.filter ((>) 10000) $ foldl S.union s $ map (applyToAllAndAdd s) ops
+
 
 applyToAllAndAdd :: S.Set Int -> Operation -> S.Set Int 
 applyToAllAndAdd s op = S.union s (S.map (\x -> apply x op) s)
@@ -62,6 +71,12 @@ applyToAllAndAdd s op = S.union s (S.map (\x -> apply x op) s)
 day5q1 :: [Operation] -> Int
 day5q1 ops = sum (reachableNumbers ops 3 (S.singleton 0))
 
+day5q2 :: [Operation] -> Int
+day5q2 ops = sum (reachableNumbersInf ops (S.singleton 0))
+
 -- ============= Final functions =============
 findAnswerDay05q1 :: IO ()
 findAnswerDay05q1 = runOnFile day5q1 parse "data/real05.txt"
+
+findAnswerDay05q2 :: IO ()
+findAnswerDay05q2 = runOnFile day5q2 parse "data/real05.txt"

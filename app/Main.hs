@@ -3,8 +3,8 @@ module Main (main) where
 import Day01 (findAnswerDay01q1, findAnswerDay01q2)
 import Day02 (findAnswerDay02q1, findAnswerDay02q2)
 import Day03 (findAnswerDay03q1, findAnswerDay03q2)
-import Day04 (findAnswerDay04q1, findAnswerDay04q2)
-import Day05 (findAnswerDay05q1)
+import Day04 (findAnswerDay04q1, findAnswerDay04q2, findAnswerDay04q2test)
+import Day05 (findAnswerDay05q1, findAnswerDay05q2)
 
 main :: IO ()
 main = do 
@@ -26,4 +26,5 @@ main = do
 
     putStrLn "\nDay Five:"
     findAnswerDay05q1
+    findAnswerDay05q2
     
