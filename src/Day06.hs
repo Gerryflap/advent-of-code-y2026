@@ -3,14 +3,19 @@ module Day06 (
     day6q1,
     findAnswerDay06q1,
     findAnswerDay06q1test,
+    findAnswerDay06q2,
+    findAnswerDay06q2test,
     parseInputQ1,
-    fillNeighbours
+    fillNeighbours,
+    day6q2
 ) where
 
 import qualified Data.Map as M
-import Data.Foldable (maximumBy)
+import Data.Foldable (maximumBy, find)
 import Data.Ord (comparing)
 import Util ( runOnFile )
+import Data.Maybe (fromJust)
+import Debug.Trace (trace)
 
 type NeighbourMap = M.Map Int [Int]
 
@@ -93,9 +98,86 @@ parseInputLine (',':cs) token n = (n, read $ reverse token):parseInputLine cs []
 -- Othewise, just expand the token
 parseInputLine (c:cs) token n = parseInputLine cs (c:token) n
 
+-- Part 2: electric graphaloo
+
+-- Okay, so, I have a brilliant plan.
+-- We do the following:
+-- - Pick one corner, this is to be (0,0) in our coordinate system
+-- - Pick one neigbour, this will be the x-axis direction. All vertices with 3 or 2 neighbours will be 0 distance from the x-axis
+-- - The other neighbour, and everything along that edge, will be 0 distance to y
+-- - Compute the x and y min distance maps to get x and y coordinates
+-- - Compute the conversion between our system and the given system. Use ID 1 as the pivot point and 2 for determining + or - for x and y axis
+-- - Convert the position for ID 2026 and return it
+
+day6q2 :: (Int, Int) -> (Int, Int) -> Int -> [(Int, Int)] ->  (Int, Int)
+day6q2 (v1x, v1y) (v2x, v2y) i edges = trace (show rot ++ ", " ++ (show (xv, yv)) ++ (show (xo, yo))) (x, y)
+                where
+                    -- Init the neighbor set and init state
+                    nbss = fillNeighbours edges
+                    initState = S {
+                                nbs = nbss,
+                                dists = M.empty
+                            }
+
+                    -- Select a zero point as one of the corners
+                    zeroPoint = fst $ fromJust $ find (\(_,v) -> (length v) == 2) $ M.toList $ nbss
+                    -- It'll be fine
+                    (xn:yn:[]) = nbss M.! zeroPoint
+
+                    xfrontier = genFrontier nbss zeroPoint (Just xn)
+                    yfrontier = genFrontier nbss zeroPoint (Just yn)
+
+                    xmap = dists.snd $ computeDistanceMap' initState xfrontier
+                    ymap = dists.snd $ computeDistanceMap' initState yfrontier
+
+                    xmax = maximum $ map snd $ M.toList xmap
+                    ymax = maximum $ map snd $ M.toList ymap
+
+                    (x1, y1) = (xmap M.! 1, ymap M.! 1)
+                    (x2, y2) = (xmap M.! 2, ymap M.! 2)
+
+                    rot = getRot (x1 - x2, y1 - y2) (v1x - v2x, v1y - v2y) (xmax, ymax)
+                    (x1r, y1r) = applyRot rot (x1, y1)
+                    (xo, yo) = (v1x - x1r, v1y - y1r)
+                    (xv, yv) = applyRot rot (xmap M.! i, ymap M.! i)
+                    (x, y) = (xo + xv, yo + yv)
+
+                    
+
+                    
+getRot :: (Int, Int) -> (Int, Int) -> (Int, Int)-> Int
+getRot (xd, yd) (rxd, ryd)  (xm,ym) | rxd == xd && ryd == yd = 0
+                                    | rxd == yd && ryd == (- xd) = 1
+                                    | rxd == (- xd) && ryd == (- yd) = 2
+                                    | rxd == (- yd) && ryd == xd = 3
+                                    | otherwise = error $ "World is broken " ++ (show (xd, yd)) ++ ", " ++ (show (rxd, ryd)) ++ "; " ++ (show (xm,ym))
+
+applyRot :: Int -> (Int, Int) -> (Int, Int)
+applyRot 0 (x, y) = (x, y)
+applyRot 1 (x, y) = (y, -x)
+applyRot 2 (x, y) = (-x, -y)
+applyRot 3 (x, y) = (-y, x)
+applyRot _ _ = error "YOU ARE A BAD USER!"
+
+
+genFrontier :: NeighbourMap -> Int -> Maybe Int -> [(Int, Int)]
+genFrontier _ prev Nothing = [(prev, 0)]
+genFrontier nbss prev (Just curr)   | length c_nbs == 3 = (prev, 0):(genFrontier nbss curr nxt)
+                                    | otherwise = [(prev, 0), (curr, 0)]
+                            where 
+                                c_nbs = nbss M.! curr
+                                nxt = find (\n -> n /= prev && 4 > (length $ nbss M.! n)) $ c_nbs
+
+
 -- ============= Final functions =============
 findAnswerDay06q1 :: IO ()
 findAnswerDay06q1 = runOnFile day6q1 parseInputQ1 "data/real06.txt"
 
 findAnswerDay06q1test :: IO ()
 findAnswerDay06q1test = runOnFile day6q1 parseInputQ1 "data/test06.txt"
+
+findAnswerDay06q2 :: IO ()
+findAnswerDay06q2 = runOnFile (day6q2 (47,30) (29,59) 2026) parseInputQ1 "data/real06.txt"
+
+findAnswerDay06q2test :: IO ()
+findAnswerDay06q2test = runOnFile (day6q2 (11,20) (10,22) 7) parseInputQ1 "data/test06.txt"
