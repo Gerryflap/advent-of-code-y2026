@@ -30,6 +30,7 @@ library
       Day03
       Day04
       Day05
+      Day06
       Util
   other-modules:
       Paths_advent_of_code_y2026
